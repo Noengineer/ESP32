@@ -1,3 +1,4 @@
+#include "device_config.h"
 //DEVICE: TTGO Paxcounter v.1.6 or so
 
 #include <esp_now.h>
@@ -40,7 +41,9 @@ String LoRaData;
 struct_message myData;
 // callback function that will be executed when data is received with ESP-Now
 void OnDataRecv(const uint8_t * mac, const uint8_t *incomingData, int len) {
+  if(len!=sizeof(myData))return;
   memcpy(&myData, incomingData, sizeof(myData));
+  myData.a[sizeof(myData.a)-1]=0;
   Serial.print("Bytes received: ");
   Serial.println(len);
   Serial.print("Char: ");
@@ -99,14 +102,10 @@ setCpuFrequencyMhz(80);
 
   // initialize PINS as output (to light an LED or switch a relay)
   pinMode(LED_BUILTIN, OUTPUT);
-  pinMode(15, OUTPUT);
-  pinMode (12, OUTPUT);
-  digitalWrite(15, LOW);
-delay(50);
-digitalWrite(15, HIGH);
-digitalWrite(12, LOW);
-delay(50);
-digitalWrite(12, HIGH);
+  digitalWrite(15,HIGH);
+  digitalWrite(12,HIGH);
+  pinMode(15,OUTPUT);
+  pinMode(12,OUTPUT);
 
 }
 
@@ -121,13 +120,13 @@ void loop() {
 //while (LoRa.available()) {
   LoRaData = LoRa.readString();
   Serial.print(LoRaData);
-if (LoRaData == "12345") {  //your LoRa Signal 1
+if (strlen(LORA_ACTION_1)>0 && LoRaData == LORA_ACTION_1) {  //your LoRa Signal 1
 digitalWrite(15, LOW);
 delay(350);
 digitalWrite(15, HIGH);
 LoRaData = "10";
 }
-if (LoRaData == "54321") {      //your LoRa Signal 2
+if (strlen(LORA_ACTION_2)>0 && LoRaData == LORA_ACTION_2) {      //your LoRa Signal 2
 digitalWrite(12, LOW);
 delay(350);
 digitalWrite(12, HIGH);
