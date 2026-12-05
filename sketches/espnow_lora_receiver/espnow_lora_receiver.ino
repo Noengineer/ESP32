@@ -59,10 +59,12 @@ Serial.begin (9600);  //  MUST BE THE SAME AS THE SENDER
 setCpuFrequencyMhz(80);
 
  //Reset des OLED-Displays
-  pinMode(OLED_RST, OUTPUT);
-  digitalWrite(OLED_RST, LOW);
-  delay(20);
-  digitalWrite(OLED_RST, HIGH);
+  if(OLED_RST>=0){
+    pinMode(OLED_RST,OUTPUT);
+    digitalWrite(OLED_RST,LOW);
+    delay(20);
+    digitalWrite(OLED_RST,HIGH);
+  }
   
   //DISPLAY
   Wire.begin(OLED_SDA, OLED_SCL);
@@ -101,7 +103,7 @@ setCpuFrequencyMhz(80);
 
 
   // initialize PINS as output (to light an LED or switch a relay)
-  pinMode(LED_BUILTIN, OUTPUT);
+  // No built-in status LED assumed by this receiver example.
   digitalWrite(15,HIGH);
   digitalWrite(12,HIGH);
   pinMode(15,OUTPUT);
