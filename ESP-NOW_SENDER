@@ -1,3 +1,9 @@
+#include "ui_feedback.h"
+#if __has_include("device_config.h")
+#include "device_config.h"
+#else
+#error "Copy device_config.example.h to device_config.h and configure the receiver."
+#endif
 //Device: TTGO T-Display S3
 //Feel free to use, reuse, publish or whatever
 //Remote Control - ESP - NOW
@@ -12,14 +18,10 @@
 #include <TFT_eSPI.h>
 #include <SPI.h>
 #include <Adafruit_GFX.h>
-#include "strand.h"
-#include "car.h"
-#include "crow.h"
-#include "pinguin.h"
 
 
 // ESP-NOW
-uint8_t broadcastAddress[] = { 0xxx, 0xxx, 0xxx, 0xxx, 0xxx, 0xxx };  // INSERT IP OF YOUR RECEIVER BOARD HERE (you can run a code to find out)
+static const uint8_t broadcastAddress[] = ESP_NOW_RECEIVER_MAC;  // Receiver MAC comes from the ignored local device_config.h
 typedef struct struct_message {
   char a[32];   // send letters, words etc.
   int b;        // send int (numbers)
@@ -37,6 +39,10 @@ TFT_eSPI tft = TFT_eSPI();
 #define PIN_POWER_ON 15   // NEEDED SO THE DISPLAY WORKS WITH BATTERY FOR SOME REASON
 
 void setup() {
+  bool receiverConfigured=false;
+  for(uint8_t value:broadcastAddress)receiverConfigured|=value!=0;
+  if(!receiverConfigured){esp_deep_sleep_start();return;}
+
   Serial.begin(9600);
   //PINS
   pinMode(0, INPUT_PULLUP);   // Left Button - Also I can´t make input_pulldown work ...yet - unless i use external buttons
@@ -64,7 +70,7 @@ void setup() {
     tft.init();
     tft.fillScreen(TFT_BLACK);
     tft.setSwapBytes(true);
-     tft.pushImage(0, 0, 170, 320, strand);
+     drawStatus(tft,"READY",TFT_NAVY);
     
 
    //DEEP SLEEP
@@ -84,7 +90,7 @@ void loop() {
    
     
 
-tft.pushImage(0, 0, 170, 320, crow);
+drawStatus(tft,"DOOR REQUEST",TFT_DARKGREEN);
 
     // Send message via ESP-NOW
     esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)&Data1, sizeof(Data1));
@@ -111,7 +117,7 @@ tft.pushImage(0, 0, 170, 320, crow);
     Data2.b = (17);   
     
 
-tft.pushImage(0, 0, 170, 320, car);
+drawStatus(tft,"GATE REQUEST",TFT_DARKGREEN);
     // Send message via ESP-NOW
     esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)&Data2, sizeof(Data2));
     if (result == ESP_OK) {
